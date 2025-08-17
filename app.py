@@ -61,7 +61,7 @@ if "username" not in st.session_state:
 
 # === Sidebar ===
 st.sidebar.title("🔑 Authentication")
-auth_choice = st.sidebar.radio("Choose an option:", ["Login", "Sign Up", "Logout"])
+auth_choice = st.sidebar.selectbox("Choose an option:", ["Login", "Sign Up", "Logout"])
 
 # === Title ===
 st.markdown('<h1 class="title-text">♟ Chess Dashboard</h1>', unsafe_allow_html=True)
