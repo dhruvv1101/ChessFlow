@@ -112,3 +112,4 @@ if st.session_state.logged_in:
         st.success("Launching game...")
         # run the script
         subprocess.Popen(["python3", "run_b.py"])
+    
