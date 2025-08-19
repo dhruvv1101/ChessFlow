@@ -8,5 +8,5 @@ A Streamlit-based Chess Dashboard with:
 ## 🚀 Installation
 Clone the repo:
 ```bash
-git clone https://github.com/YOUR-USERNAME/autochess.git
+git clone [https://github.com/YOUR-USERNAME/autochess.git](https://github.com/dhruvv1101/AutoChess.git)
 cd autochess
