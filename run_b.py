@@ -1,5 +1,6 @@
 import pyautogui as pag
 pag.FAILSAFE=False
+pag.sleep(4) 
 pag.moveTo(0,0)
 pag.sleep(1)
 pag.hotkey('command','space')

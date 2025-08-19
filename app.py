@@ -58,6 +58,8 @@ if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
 if "username" not in st.session_state:
     st.session_state.username = None
+if "played" not in st.session_state:
+    st.session_state.played = False   # track if Play button was clicked
 
 # === Sidebar ===
 st.sidebar.title("🔑 Authentication")
@@ -101,6 +103,7 @@ elif auth_choice == "Sign Up" and not st.session_state.logged_in:
 elif auth_choice == "Logout":
     st.session_state.logged_in = False
     st.session_state.username = None
+    st.session_state.played = False
     st.success("You have been logged out!")
 
 # === If logged in → show Play option ===
@@ -110,6 +113,12 @@ if st.session_state.logged_in:
 
     if st.button("▶ Play"):
         st.success("Launching game...")
-        # run the script
         subprocess.Popen(["python3", "run_b.py"])
-    
+        st.session_state.played = True   # mark that Play was clicked
+
+    # === Show Analyze button only after Play ===
+    if st.session_state.played:
+        if st.button("🔍 Analyze"):
+            st.success("Analyzing game...")
+            subprocess.run(["python3", "board.py"])   # run board.py first
+            subprocess.run(["python3", "analyze.py"])  # then run analyze.py
