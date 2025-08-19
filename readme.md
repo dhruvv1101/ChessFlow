@@ -14,24 +14,22 @@ Control your chess workflow hands-free, automate repetitive tasks, and get insta
 
 ---
 
-## 🚀 Installation
-python3.11 -m venv venv
-source venv/bin/activate   # Mac/Linux
-venv\Scripts\activate      # Windows
-## Install dependencies
+## 🚀 Installation & Setup  
+
+
+
+# Create and activate a virtual environment (Python 3.11 recommended)
+- python3.11 -m venv venv
+- source venv/bin/activate   # Mac/Linux
+- venv\Scripts\activate      # Windows
+
+# Install dependencies
 pip install -r requirements.txt
-##Run the application
 
-Launch the Streamlit dashboard:
-
-streamlit run app.py
-
-
-Start the gesture mouse automation:
-
-python mouse.py
-Clone the repository:
+# Prepare the database
+- mkdir -p data
+- touch data/users.db
 ```bash
-git clone [https://github.com/dhruvv1101/chessflow.git](https://github.com/dhruvv1101/ChessFlow.git)
-cd chessflow
-
+# Clone the repository
+git clone https://github.com/dhruvv1101/ChessFlow.git
+cd ChessFlow
