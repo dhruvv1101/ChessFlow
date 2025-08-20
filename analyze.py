@@ -2,7 +2,7 @@ import pyautogui as pag
 import chess
 import pyperclip
 from stockfish import Stockfish
-
+import config
 pag.FAILSAFE = False
 pag.moveTo(0, 0)
 pag.sleep(3)
@@ -33,15 +33,11 @@ pag.moveTo(974,563)
 pag.sleep(6)
 pag.click()
 fen = pyperclip.paste().strip()
-
+flipped_fen = fen
+fen+= " w - - 0 1"
 print("Using FEN from clipboard:", fen)
 pag.sleep(5)
-pag.moveTo(586,597)
-pag.click()
-pag.sleep(4)
-pag.moveTo(974,563)
-pag.click()
-flipped_fen = pyperclip.paste().strip()
+flipped_fen+= " b - - 0 1"
 print("Original FEN:", fen)
 print("Flipped FEN:", flipped_fen)
 

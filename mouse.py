@@ -6,8 +6,10 @@ import pyautogui as pag
 import time
 import subprocess
 import streamlit as st
+import config
 
 # Setup mediapipe
+pag.FAILSAFE = False
 mp_hands = mp.solutions.hands
 hands = mp_hands.Hands(
     static_image_mode=False,
@@ -18,17 +20,17 @@ hands = mp_hands.Hands(
 )
 draw = mp.solutions.drawing_utils
 
-# Cooldown timers for clicks
+# Cooldown timers
 last_left_click = 0
 last_right_click = 0
 last_screenshot = 0
-
-
+dragging = False
+last_drag = 0
 def move_mouse(index_finger_tip):
     if index_finger_tip is not None:
         x = int(index_finger_tip.x * pag.size().width)
         y = int(index_finger_tip.y * pag.size().height)
-        pag.moveTo(x, y, duration=0.05)  # smoother + faster
+        pag.moveTo(x, y, duration=0.05)
     else:
         print("No finger tip detected")
 
@@ -36,11 +38,10 @@ def move_mouse(index_finger_tip):
 def find_finger_tip(results):
     if results.multi_hand_landmarks:
         hand_landmark = results.multi_hand_landmarks[0]
-        return hand_landmark.landmark[mp_hands.HandLandmark.INDEX_FINGER_TIP]
+        return hand_landmark.landmark[mp.solutions.hands.HandLandmark.INDEX_FINGER_TIP]
     return None
 
 
-# Gesture: left click
 def is_left_click(landmark, thumb_index_distance, angle):
     return (
         angle < 50 and
@@ -49,7 +50,6 @@ def is_left_click(landmark, thumb_index_distance, angle):
     )
 
 
-# Gesture: right click
 def is_right_click(landmark, thumb_index_distance, angle):
     return (
         angle > 90 and
@@ -58,23 +58,22 @@ def is_right_click(landmark, thumb_index_distance, angle):
     )
 
 
-# Gesture: palm open (thumb tip far from pinky tip)
-last_screenshot = 0  # global variable to store last screenshot time
-
 def palm_open_screenshot(land_mark):
     global last_screenshot
     thumb_pinky_dist = util.get_distance([land_mark[4], land_mark[20]])
 
     if thumb_pinky_dist is not None and thumb_pinky_dist > 150:
         now = time.time()
-        if now - last_screenshot > 30:   # 30 sec cooldown
+        if now - last_screenshot > 10:  # Minimum 10 sec delay
             last_screenshot = now
+            config.screenshot_counter += 1   # increment counter
+            print(f"Screenshot #{screenshot_counter} taken")
             return True
     return False
 
-
 def detect_gesture(frame, land_mark, results):
     global last_left_click, last_right_click, last_screenshot
+    global dragging, last_drag
 
     if len(land_mark) < 21:
         return
@@ -84,30 +83,42 @@ def detect_gesture(frame, land_mark, results):
     angle = util.get_angle(land_mark[5], land_mark[6], land_mark[8])
 
     if thumb_index_dis is not None:
-        # Move mouse if pinch
+        # Move mouse (pinch but not dragging)
         if thumb_index_dis < 50 and angle > 90:
             move_mouse(index_finger_tip)
 
         # Left click
         elif is_left_click(land_mark, thumb_index_dis, angle):
-            if time.time() - last_left_click > 0.5:  # cooldown
+            if time.time() - last_left_click > 0.5:
                 pag.click(button='left')
                 print("Left Click")
                 last_left_click = time.time()
 
+        # Dragging (pinch close + finger bent)
+        if thumb_index_dis < 50 and angle < 90:
+            if not dragging:
+                pag.mouseDown(button="left")
+                print("Drag Start")
+                dragging = True
+                last_drag = time.time()
+        else:
+            if dragging:
+                pag.mouseUp(button="left")
+                print("Drag End")
+                dragging = False
+                last_drag = time.time()
+
         # Right click
-        elif is_right_click(land_mark, thumb_index_dis, angle):
+        if is_right_click(land_mark, thumb_index_dis, angle):
             if time.time() - last_right_click > 0.5:
                 pag.click(button='right')
                 print("Right Click")
                 last_right_click = time.time()
 
         # Palm open screenshot
-        elif palm_open_screenshot(land_mark):
-            if time.time() - last_screenshot > 2:
-                print("Palm open detected → Running board.py")
-                subprocess.Popen(["python3", "board.py"])
-                last_screenshot = time.time()
+        if palm_open_screenshot(land_mark):
+            print("Palm open detected → Running board.py")
+            subprocess.Popen(["python3", "board.py"])
 
 
 def main():
