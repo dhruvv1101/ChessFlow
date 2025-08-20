@@ -6,8 +6,8 @@ import pyautogui as pag
 import time
 import subprocess
 import streamlit as st
-import config
 
+screen_c=0
 # Setup mediapipe
 pag.FAILSAFE = False
 mp_hands = mp.solutions.hands
@@ -58,18 +58,23 @@ def is_right_click(landmark, thumb_index_distance, angle):
     )
 
 
+
 def palm_open_screenshot(land_mark):
     global last_screenshot
-    thumb_pinky_dist = util.get_distance([land_mark[4], land_mark[20]])
+    global screen_c  # declare global separately
 
-    if thumb_pinky_dist is not None and thumb_pinky_dist > 150:
+    thumb_pinky_dist = util.get_distance([land_mark[4], land_mark[20]])  # thumb tip = 4, pinky tip = 20
+
+    # Check if thumb tip touches pinky tip (distance small enough)
+    if thumb_pinky_dist is not None and thumb_pinky_dist < 40:  # adjust threshold as per your setup
         now = time.time()
-        if now - last_screenshot > 10:  # Minimum 10 sec delay
+        if now - last_screenshot > 4:  # Minimum 4 sec delay
             last_screenshot = now
-            config.screenshot_counter += 1   # increment counter
-            print(f"Screenshot #{screenshot_counter} taken")
+            screen_c += 1   # increment counter
+            print(f"Screenshot #{screen_c} taken")
             return True
     return False
+
 
 def detect_gesture(frame, land_mark, results):
     global last_left_click, last_right_click, last_screenshot
@@ -124,9 +129,8 @@ def detect_gesture(frame, land_mark, results):
 def main():
     cap = cv2.VideoCapture(0)
     subprocess.Popen(
-                ["/Users/dhruvverma/Downloads/ChessProj/venv/bin/streamlit", "run", "app.py"]
+                ["venv/bin/streamlit", "run", "app.py"]
             )
-    subprocess.Popen(["streamlit", "run", "app.py"])
     try:
         while True:
             ret, frame = cap.read()

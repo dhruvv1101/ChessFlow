@@ -1,1 +1,0 @@
-screenshot_counter=0
