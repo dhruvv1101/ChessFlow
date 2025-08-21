@@ -99,19 +99,32 @@ def detect_gesture(frame, land_mark, results):
                 print("Left Click")
                 last_left_click = time.time()
 
-        # Dragging (pinch close + finger bent)
-        if thumb_index_dis < 50 and angle < 90:
-            if not dragging:
-                pag.mouseDown(button="left")
-                print("Drag Start")
-                dragging = True
-                last_drag = time.time()
-        else:
-            if dragging:
-                pag.mouseUp(button="left")
-                print("Drag End")
-                dragging = False
-                last_drag = time.time()
+       # Gesture-based dragging: index + middle tip touch thumb tip
+    
+        if len(land_mark) >= 21:
+            thumb_tip = land_mark[4]
+            index_tip = land_mark[8]
+            middle_tip = land_mark[12]
+
+            screen_w, screen_h = pag.size()
+            frame_h, frame_w = frame.shape[:2]
+
+            # Map frame coords to screen coords
+            cursor_x = int(index_tip[0] / frame_w * screen_w)
+            cursor_y = int(index_tip[1] / frame_h * screen_h)
+
+            # Check if both index and middle touch thumb
+            if util.get_distance([thumb_tip, index_tip]) < 40 and util.get_distance([thumb_tip, middle_tip]) < 40:
+                if not dragging:
+                    dragging = True
+                    pag.mouseDown(button="left")
+                    print("Drag Start")
+                pag.moveTo(cursor_x, cursor_y, duration=0.01)
+            else:
+                if dragging:
+                    dragging = False
+                    pag.mouseUp(button="left")
+                    print("Drag End")
 
         # Right click
         if is_right_click(land_mark, thumb_index_dis, angle):
@@ -124,6 +137,9 @@ def detect_gesture(frame, land_mark, results):
         if palm_open_screenshot(land_mark):
             print("Palm open detected → Running board.py")
             subprocess.Popen(["python3", "board.py"])
+            pag.sleep(4)
+            subprocess.Popen(["python3", "analyze.py"])
+
 
 
 def main():
