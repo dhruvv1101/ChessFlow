@@ -1,7 +1,10 @@
 import streamlit as st
 import base64
 import subprocess
-import database as db  # <-- your sqlite helper file
+import database as db
+import os
+import pandas as pd
+import json
 
 # === Background setup ===
 def set_bg(png_file):
@@ -41,14 +44,26 @@ def set_bg(png_file):
         -webkit-text-stroke: 1px black;
         text-shadow: 1px 1px 2px black;
     }}
+
+    /* ===== Table styling ===== */
+    .stTable table {{
+        background-color: black !important;
+        color: white !important;
+    }}
+    .stTable th {{
+        color: white !important;
+        background-color: #222 !important;
+    }}
+    .stTable td {{
+        color: white !important;
+        background-color: #111 !important;
+    }}
     </style>
     """
     st.markdown(css, unsafe_allow_html=True)
 
-
 # === Apply background ===
 set_bg("assets/this.jpeg")
-
 
 # === Initialize DB ===
 db.init_db("data/users.db")  
@@ -59,7 +74,7 @@ if "logged_in" not in st.session_state:
 if "username" not in st.session_state:
     st.session_state.username = None
 if "played" not in st.session_state:
-    st.session_state.played = False   # track if Play button was clicked
+    st.session_state.played = False
 
 # === Sidebar ===
 st.sidebar.title("🔑 Authentication")
@@ -80,7 +95,7 @@ if auth_choice == "Login" and not st.session_state.logged_in:
             st.success("Login Successful ✅")
             st.session_state.logged_in = True
             st.session_state.username = username
-            st.rerun()  # refresh UI to show Play option
+            st.rerun()
         else:
             st.error("Invalid credentials ❌")
 
@@ -108,35 +123,63 @@ elif auth_choice == "Logout":
 
 # === If logged in → show Play option ===
 if st.session_state.logged_in:
-    welcome_text = f'<label class="welcome-text">Welcome, {st.session_state.username} 🎉</label>'
-    st.markdown(welcome_text, unsafe_allow_html=True)
+    st.markdown(f'<label class="welcome-text">Welcome, {st.session_state.username} 🎉</label>', unsafe_allow_html=True)
 
     if st.button("▶ Play"):
         st.success("Launching game...")
         subprocess.Popen(["python3", "run_b.py"])
-        st.session_state.played = True   # mark that Play was clicked
+        st.session_state.played = True
 
-    # === Show Analyze button only after Play ===
+# === Show Analyze button only after Play ===
     if st.session_state.played:
-       if st.button("🔍 Analyze"):
+        if st.button("🔍 Analyze"):
             st.success("Analyzing game...")
 
-            # Run board.py (if it sets up something, keep it)
-            subprocess.run(["python3", "board.py"])   
+            # Run scripts
+            subprocess.run(["python3", "board.py"])
+            subprocess.run(["python3", "fen_gen.py"])
 
-            # Replace analyze.py with fen_gen.py
-            subprocess.run(["python3", "fen_gen.py"])  
-
-            # === Load and show JSON file ===
-            import json, os
-
-            json_file = "chess_analysis.json"   # make sure fen_gen.py saves here
+            # Load JSON
+            json_file = "chess_analysis.json"
             if os.path.exists(json_file):
                 with open(json_file, "r") as f:
                     data = json.load(f)
 
-                st.subheader("Generated Analysis (FEN + Moves)")
-                st.json(data)   # Streamlit pretty JSON viewer
+                st.subheader("Best Move Analysis")
+                fen_labels = {
+                    "Current_FEN": "White",
+                    "Flipped_FEN": "Black"
+                }
+                for fen_type, fen_data in data.items():
+                    label = fen_labels.get(fen_type, fen_type.replace("_", " "))
+                    st.markdown(f"### {label}")
+
+                  
+
+                    # Best Moves table
+                    if fen_data.get("best_moves"):
+                        df_best = pd.DataFrame(fen_data["best_moves"])
+                        st.table(df_best)
+
+                    # Future Moves as styled div
+                    if fen_data.get("future_moves"):
+                        moves_str = ", ".join([f"{m}" for m in fen_data["future_moves"]])
+                        st.markdown(
+                            f"""
+                            <div style="
+                                background-color: white;
+                                color: black;
+                                padding: 10px;
+                                border-radius: 5px;
+                                font-weight: bold;
+                                ">
+                                <strong>Future Moves:</strong> {moves_str}
+                            </div>
+                            """,
+                            unsafe_allow_html=True
+                        )
+
+                    st.markdown("---")
+
             else:
                 st.error("❌ JSON file not found. Check fen_gen.py output.")
-      
