@@ -5,7 +5,15 @@ import chess
 from stockfish import Stockfish
 
 # Path to your image (screenshot of chessboard)
-IMAGE_PATH = "assets/moves/#.png"
+import json
+
+# read latest screenshot counter
+with open("latest_screen.json", "r") as f:
+    data = json.load(f)
+    screen_c = data["screen_c"]
+
+# now build path dynamically
+IMAGE_PATH = f"assets/moves/{screen_c}.png"
 
 # Path to Brave browser binary (adjust if installed somewhere else)
 brave_path = "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"

@@ -3,7 +3,8 @@ import mediapipe as mp
 import numpy as np
 import util
 import pyautogui as pag
-import time
+import time 
+import json
 import subprocess
 import streamlit as st
 
@@ -110,6 +111,9 @@ def detect_gesture(frame, land_mark, results):
             subprocess.Popen(["python3", "board.py"])
             pag.sleep(4)
             subprocess.Popen(["python3", "fen_gen.py"])
+            with open("latest_screen.json", "w") as f:
+                json.dump({"screen_c": screen_c}, f)
+            return True
 
 
 

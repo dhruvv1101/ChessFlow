@@ -1,60 +1,60 @@
 {
     "Current_FEN": {
-        "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - - 0 1",
+        "fen": "r1bqk1r1/ppp1bp1p/2n2n1Q/3p4/4P3/3P4/PPP2PPP/RNB1KBNR w - - 0 1",
         "best_moves": [
             {
-                "move": "e2e4",
-                "score": "Eval: 0.30"
+                "move": "b1c3",
+                "score": "Eval: 0.41"
+            },
+            {
+                "move": "h6d2",
+                "score": "Eval: 0.37"
             },
             {
                 "move": "g1f3",
-                "score": "Eval: 0.15"
-            },
-            {
-                "move": "d2d4",
-                "score": "Eval: 0.12"
+                "score": "Eval: -0.03"
             }
         ],
         "future_moves": [
-            "e2e4",
-            "e7e5",
-            "g1f3",
-            "g8f6",
             "b1c3",
-            "b8c6",
-            "d2d4",
-            "e5d4",
-            "f3d4",
-            "f8b4"
+            "d5e4",
+            "d3e4",
+            "c6b4",
+            "h6d2",
+            "d8d2",
+            "e1d2",
+            "c8e6",
+            "d2d1",
+            "f6g4"
         ]
     },
     "Flipped_FEN": {
-        "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b - - 0 1",
+        "fen": "r1bqk1r1/ppp1bp1p/2n2n1Q/3p4/4P3/3P4/PPP2PPP/RNB1KBNR b - - 0 1",
         "best_moves": [
             {
-                "move": "e7e5",
-                "score": "Eval: -0.28"
+                "move": "e7c5",
+                "score": "Eval: -1.48"
             },
             {
-                "move": "d7d5",
-                "score": "Eval: -0.23"
+                "move": "d5e4",
+                "score": "Eval: -1.37"
             },
             {
-                "move": "g8f6",
-                "score": "Eval: -0.21"
+                "move": "f6g4",
+                "score": "Eval: -0.44"
             }
         ],
         "future_moves": [
-            "e7e5",
-            "c2c4",
-            "g8f6",
-            "d2d3",
-            "d7d5",
-            "c4d5",
-            "f6d5",
+            "e7c5",
+            "h6d2",
+            "d5e4",
+            "d3e4",
+            "d8e7",
+            "b1c3",
+            "c8e6",
             "g1f3",
-            "b8c6",
-            "b1c3"
+            "f6g4",
+            "f1b5"
         ]
     }
 }
