@@ -24,8 +24,6 @@ draw = mp.solutions.drawing_utils
 last_left_click = 0
 last_right_click = 0
 last_screenshot = 0
-dragging = False
-last_drag = 0
 def move_mouse(index_finger_tip):
     if index_finger_tip is not None:
         x = int(index_finger_tip.x * pag.size().width)
@@ -99,33 +97,6 @@ def detect_gesture(frame, land_mark, results):
                 print("Left Click")
                 last_left_click = time.time()
 
-       # Gesture-based dragging: index + middle tip touch thumb tip
-    
-        if len(land_mark) >= 21:
-            thumb_tip = land_mark[4]
-            index_tip = land_mark[8]
-            middle_tip = land_mark[12]
-
-            screen_w, screen_h = pag.size()
-            frame_h, frame_w = frame.shape[:2]
-
-            # Map frame coords to screen coords
-            cursor_x = int(index_tip[0] / frame_w * screen_w)
-            cursor_y = int(index_tip[1] / frame_h * screen_h)
-
-            # Check if both index and middle touch thumb
-            if util.get_distance([thumb_tip, index_tip]) < 40 and util.get_distance([thumb_tip, middle_tip]) < 40:
-                if not dragging:
-                    dragging = True
-                    pag.mouseDown(button="left")
-                    print("Drag Start")
-                pag.moveTo(cursor_x, cursor_y, duration=0.01)
-            else:
-                if dragging:
-                    dragging = False
-                    pag.mouseUp(button="left")
-                    print("Drag End")
-
         # Right click
         if is_right_click(land_mark, thumb_index_dis, angle):
             if time.time() - last_right_click > 0.5:
@@ -138,7 +109,7 @@ def detect_gesture(frame, land_mark, results):
             print("Palm open detected → Running board.py")
             subprocess.Popen(["python3", "board.py"])
             pag.sleep(4)
-            subprocess.Popen(["python3", "analyze.py"])
+            subprocess.Popen(["python3", "fen_gen.py"])
 
 
 
@@ -167,7 +138,7 @@ def main():
                     )
 
             detect_gesture(frame, land_mark, results)
-            cv2.imshow('AutoChess', frame)
+            cv2.imshow('ChessFlow', frame)
 
             if cv2.waitKey(1) & 0xFF == ord('q'):
                 break

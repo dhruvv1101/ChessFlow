@@ -118,7 +118,25 @@ if st.session_state.logged_in:
 
     # === Show Analyze button only after Play ===
     if st.session_state.played:
-        if st.button("🔍 Analyze"):
+       if st.button("🔍 Analyze"):
             st.success("Analyzing game...")
-            subprocess.run(["python3", "board.py"])   # run board.py first
-            subprocess.run(["python3", "analyze.py"])  # then run analyze.py
+
+            # Run board.py (if it sets up something, keep it)
+            subprocess.run(["python3", "board.py"])   
+
+            # Replace analyze.py with fen_gen.py
+            subprocess.run(["python3", "fen_gen.py"])  
+
+            # === Load and show JSON file ===
+            import json, os
+
+            json_file = "chess_analysis.json"   # make sure fen_gen.py saves here
+            if os.path.exists(json_file):
+                with open(json_file, "r") as f:
+                    data = json.load(f)
+
+                st.subheader("Generated Analysis (FEN + Moves)")
+                st.json(data)   # Streamlit pretty JSON viewer
+            else:
+                st.error("❌ JSON file not found. Check fen_gen.py output.")
+      
