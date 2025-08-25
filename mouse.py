@@ -7,6 +7,23 @@ import time
 import json
 import subprocess
 import streamlit as st
+def reset_data_files():
+    """Clear JSON files at the start of each run."""
+    json_files = [
+        "data/chess_analysis.json",
+        "data/latest_screen.json"
+    ]
+
+    for file in json_files:
+        try:
+            with open(file, "w") as f:
+                json.dump({}, f)  # empty JSON object
+            print(f"✅ Cleared {file}")
+        except FileNotFoundError:
+            # If file doesn't exist, create it empty
+            with open(file, "w") as f:
+                json.dump({}, f)
+            print(f"✅ Created empty {file}")
 
 screen_c=0
 # Setup mediapipe
@@ -190,4 +207,5 @@ def main():
 
 
 if __name__ == "__main__":
+    reset_data_files()
     main()
