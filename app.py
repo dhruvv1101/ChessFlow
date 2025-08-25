@@ -131,13 +131,13 @@ if st.session_state.logged_in:
 
     if st.button("▶ Play"):
         st.success("Launching game...")
-        subprocess.Popen(["python3", "run_b.py"])
+        subprocess.Popen(["python3", "runner.py"])
         st.session_state.played = True
 
 # === Auto-show analysis after Play ===
     if st.session_state.played:
-        json_file = "chess_analysis.json"
-        flag_file = "ready.flag"
+        json_file = "data/chess_analysis.json"
+        flag_file = "data/ready.flag"
 
         if os.path.exists(flag_file) and os.path.exists(json_file):
             with open(json_file, "r") as f:

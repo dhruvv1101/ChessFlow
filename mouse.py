@@ -139,14 +139,14 @@ def detect_gesture(frame, land_mark, results):
 
         if palm_open_screenshot(land_mark):
             print("Palm open detected → Running board.py")
-            subprocess.Popen(["python3", "board.py"])
+            subprocess.Popen(["python3", "screen_shot.py"])
             pag.sleep(4)
             subprocess.Popen(["python3", "fen_gen.py"])
-            with open("latest_screen.json", "w") as f:
+            with open("data/latest_screen.json", "w") as f:
                 json.dump({"screen_c": screen_c}, f)
 
             # ✅ Create/Update flag file
-            with open("ready.flag", "w") as f:
+            with open("data/ready.flag", "w") as f:
                 f.write("ready")
 
             return True

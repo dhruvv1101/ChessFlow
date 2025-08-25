@@ -8,7 +8,7 @@ from stockfish import Stockfish
 import json
 
 # read latest screenshot counter
-with open("latest_screen.json", "r") as f:
+with open("data/latest_screen.json", "r") as f:
     data = json.load(f)
     screen_c = data["screen_c"]
 
@@ -102,7 +102,7 @@ results = {
 }
 
 # --- Save to JSON file ---
-OUTPUT_FILE = "chess_analysis.json"
+OUTPUT_FILE = "data/chess_analysis.json"
 with open(OUTPUT_FILE, "w") as f:
     json.dump(results, f, indent=4)
 

@@ -1,0 +1,60 @@
+{
+    "Current_FEN": {
+        "fen": "r2qkb1r/pp3ppp/2npbn2/4p3/4PP2/1NN5/PPP1B1PP/R1BQK2R w - - 0 1",
+        "best_moves": [
+            {
+                "move": "f4f5",
+                "score": "Eval: 0.81"
+            },
+            {
+                "move": "h1f1",
+                "score": "Eval: 0.44"
+            },
+            {
+                "move": "g2g3",
+                "score": "Eval: 0.23"
+            }
+        ],
+        "future_moves": [
+            "f4f5",
+            "e6b3",
+            "a2b3",
+            "h7h6",
+            "a1a4",
+            "f8e7",
+            "c1e3",
+            "d8d7",
+            "c3d5",
+            "f6d5"
+        ]
+    },
+    "Flipped_FEN": {
+        "fen": "r2qkb1r/pp3ppp/2npbn2/4p3/4PP2/1NN5/PPP1B1PP/R1BQK2R b - - 0 1",
+        "best_moves": [
+            {
+                "move": "e5f4",
+                "score": "Eval: 0.24"
+            },
+            {
+                "move": "a8c8",
+                "score": "Eval: 0.29"
+            },
+            {
+                "move": "d6d5",
+                "score": "Eval: 0.36"
+            }
+        ],
+        "future_moves": [
+            "e5f4",
+            "c1f4",
+            "a7a6",
+            "d1d3",
+            "c6e5",
+            "d3e3",
+            "f6g4",
+            "e3d2",
+            "a8c8",
+            "h2h3"
+        ]
+    }
+}
