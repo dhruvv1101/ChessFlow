@@ -5,6 +5,10 @@ import database as db
 import os
 import pandas as pd
 import json
+from streamlit_autorefresh import st_autorefresh
+
+# Auto refresh every 5 seconds
+st_autorefresh(interval=5000, key="json_refresh")
 
 # === Background setup ===
 def set_bg(png_file):
@@ -130,56 +134,45 @@ if st.session_state.logged_in:
         subprocess.Popen(["python3", "run_b.py"])
         st.session_state.played = True
 
-# === Show Analyze button only after Play ===
+# === Auto-show analysis after Play ===
     if st.session_state.played:
-        if st.button("🔍 Analyze"):
-            st.success("Analyzing game...")
+        json_file = "chess_analysis.json"
+        flag_file = "ready.flag"
 
-            # Run scripts
-            subprocess.run(["python3", "board.py"])
-            subprocess.run(["python3", "fen_gen.py"])
+        if os.path.exists(flag_file) and os.path.exists(json_file):
+            with open(json_file, "r") as f:
+                data = json.load(f)
 
-            # Load JSON
-            json_file = "chess_analysis.json"
-            if os.path.exists(json_file):
-                with open(json_file, "r") as f:
-                    data = json.load(f)
+            st.subheader("Best Move Analysis")
+            fen_labels = {
+                "Current_FEN": "White",
+                "Flipped_FEN": "Black"
+            }
+            for fen_type, fen_data in data.items():
+                label = fen_labels.get(fen_type, fen_type.replace("_", " "))
+                st.markdown(f"### {label}")
 
-                st.subheader("Best Move Analysis")
-                fen_labels = {
-                    "Current_FEN": "White",
-                    "Flipped_FEN": "Black"
-                }
-                for fen_type, fen_data in data.items():
-                    label = fen_labels.get(fen_type, fen_type.replace("_", " "))
-                    st.markdown(f"### {label}")
+                # Best Moves table
+                if fen_data.get("best_moves"):
+                    df_best = pd.DataFrame(fen_data["best_moves"])
+                    st.table(df_best)
 
-                  
+                # Future Moves
+                if fen_data.get("future_moves"):
+                    moves_str = ", ".join([f"{m}" for m in fen_data["future_moves"]])
+                    st.markdown(
+                        f"""
+                        <div style="
+                            background-color: white;
+                            color: black;
+                            padding: 10px;
+                            border-radius: 5px;
+                            font-weight: bold;
+                            ">
+                            <strong>Future Moves:</strong> {moves_str}
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
-                    # Best Moves table
-                    if fen_data.get("best_moves"):
-                        df_best = pd.DataFrame(fen_data["best_moves"])
-                        st.table(df_best)
-
-                    # Future Moves as styled div
-                    if fen_data.get("future_moves"):
-                        moves_str = ", ".join([f"{m}" for m in fen_data["future_moves"]])
-                        st.markdown(
-                            f"""
-                            <div style="
-                                background-color: white;
-                                color: black;
-                                padding: 10px;
-                                border-radius: 5px;
-                                font-weight: bold;
-                                ">
-                                <strong>Future Moves:</strong> {moves_str}
-                            </div>
-                            """,
-                            unsafe_allow_html=True
-                        )
-
-                    st.markdown("---")
-
-            else:
-                st.error("❌ JSON file not found. Check fen_gen.py output.")
+            st.markdown("---")

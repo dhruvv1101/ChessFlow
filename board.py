@@ -14,7 +14,7 @@ save_path = os.path.join(save_dir, f"{next_num}.png")
 
 # Adjust the region to match the chess.com board on your screen
 # region = (left, top, width, height)
-pyautogui.sleep(2)
+pyautogui.sleep(1)
 
 board_region = (319, 147, 560, 560)
 board_image = pyautogui.screenshot(region=board_region)

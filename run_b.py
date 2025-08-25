@@ -1,17 +1,6 @@
-import pyautogui as pag
-pag.FAILSAFE=False
-pag.sleep(4) 
-pag.moveTo(0,0)
-pag.sleep(1)
-pag.hotkey('command','space')
-pag.sleep(1)
-pag.write('Brave')
-pag.sleep(1)
-pag.press('enter')
-pag.hotkey('command','t')
-pag.sleep(2)
-pag.write('https://www.chess.com/play/online')
-pag.press('enter')
-pag.sleep(5)
-pag.moveTo(1065,272)
-pag.click()
+import subprocess
+
+# Open Brave in a new window with chess.com
+subprocess.Popen([
+    "open", "-na", "Brave Browser", "--args", "--new-window", "https://www.chess.com/play/online"
+])

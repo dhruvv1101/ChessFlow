@@ -25,6 +25,12 @@ draw = mp.solutions.drawing_utils
 last_left_click = 0
 last_right_click = 0
 last_screenshot = 0
+
+# === New global for fist move detection ===
+prev_wrist_y = None
+fist_triggered = False
+
+
 def move_mouse(index_finger_tip):
     if index_finger_tip is not None:
         x = int(index_finger_tip.x * pag.size().width)
@@ -57,7 +63,6 @@ def is_right_click(landmark, thumb_index_distance, angle):
     )
 
 
-
 def palm_open_screenshot(land_mark):
     global last_screenshot
     global screen_c  # declare global separately
@@ -73,6 +78,33 @@ def palm_open_screenshot(land_mark):
             print(f"Screenshot #{screen_c} taken")
             return True
     return False
+
+
+# === New functions for fist + move down ===
+def is_palm_closed(land_mark):
+    """Check if most fingers are folded (fist)."""
+    folded = 0
+    for tip, base in [(8, 5), (12, 9), (16, 13), (20, 17)]:
+        if land_mark[tip][1] > land_mark[base][1]:  # tip below base
+            folded += 1
+    return folded >= 3
+
+
+def detect_fist_move_down(land_mark):
+    global prev_wrist_y, fist_triggered
+    wrist_y = land_mark[0][1]
+
+    if prev_wrist_y is not None:
+        delta_y = wrist_y - prev_wrist_y
+        if delta_y > 20 and is_palm_closed(land_mark) and not fist_triggered:
+            print("✊ Palm closed + move down → Switching window (⌘ + `)")
+            pag.hotkey('command', '`')
+            fist_triggered = True
+            time.sleep(0.5)  # cooldown
+        elif delta_y < -5:  # hand moved up → reset trigger
+            fist_triggered = False
+
+    prev_wrist_y = wrist_y
 
 
 def detect_gesture(frame, land_mark, results):
@@ -105,7 +137,6 @@ def detect_gesture(frame, land_mark, results):
                 print("Right Click")
                 last_right_click = time.time()
 
-        # Palm open screenshot
         if palm_open_screenshot(land_mark):
             print("Palm open detected → Running board.py")
             subprocess.Popen(["python3", "board.py"])
@@ -113,8 +144,15 @@ def detect_gesture(frame, land_mark, results):
             subprocess.Popen(["python3", "fen_gen.py"])
             with open("latest_screen.json", "w") as f:
                 json.dump({"screen_c": screen_c}, f)
+
+            # ✅ Create/Update flag file
+            with open("ready.flag", "w") as f:
+                f.write("ready")
+
             return True
 
+    # === check fist move down ===
+    detect_fist_move_down(land_mark)
 
 
 def main():
