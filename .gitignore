@@ -25,3 +25,13 @@ __pycache__/
 
 # Ignore temporary runner files
 tempCodeRunnerFile.py
+
+# Build and packaging artifacts
+build/
+dist/
+*.spec
+*.dmg
+
+# Generated runtime artifacts
+assets/moves/[0-9]*.png
+data/board_region.json

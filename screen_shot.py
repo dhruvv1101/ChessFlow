@@ -1,23 +1,45 @@
-import pyautogui
-import os
+from pathlib import Path
 
-# Ensure the folder exists
-save_dir = "assets/moves"
-os.makedirs(save_dir, exist_ok=True)
+import board_locator
+import config
 
-# Find the next available number
-existing = [int(f.split(".")[0]) for f in os.listdir(save_dir) if f.split(".")[0].isdigit()]
-next_num = max(existing) + 1 if existing else 1
 
-# File path
-save_path = os.path.join(save_dir, f"{next_num}.png")
+def main():
+    import pyautogui
 
-# Adjust the region to match the chess.com board on your screen
-# region = (left, top, width, height)
-pyautogui.sleep(1)
+    save_dir = Path("assets/moves")
+    save_dir.mkdir(parents=True, exist_ok=True)
 
-board_region = (319, 147, 560, 560)
-board_image = pyautogui.screenshot(region=board_region)
-board_image.save(save_path)
+    existing = [
+        int(file_path.stem) for file_path in save_dir.iterdir() if file_path.stem.isdigit()
+    ]
+    next_num = max(existing) + 1 if existing else 1
+    save_path = save_dir / f"{next_num}.png"
 
-print(f"Screenshot saved at: {save_path}")
+    pyautogui.sleep(1)
+    region = board_locator.resolve_capture_region(
+        fallback_region=config.settings.screenshot_region_override
+    )
+    if region is None:
+        board_locator.detect_and_cache_board_region()
+        region = board_locator.resolve_capture_region(
+            fallback_region=config.settings.screenshot_region_override
+        )
+
+    if region is None:
+        raise RuntimeError(
+            "Unable to determine board region. Launch chess.com first or provide CHESSFLOW_SCREENSHOT_REGION."
+        )
+
+    board_locator.focus_browser_window()
+    pyautogui.sleep(0.75)
+    full_image = pyautogui.screenshot()
+    left, top, width, height = region
+    board_image = full_image.crop((left, top, left + width, top + height))
+    board_image.save(save_path)
+
+    print(f"Screenshot saved at: {save_path}")
+
+
+if __name__ == "__main__":
+    main()
