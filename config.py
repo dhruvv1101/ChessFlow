@@ -10,6 +10,13 @@ DEFAULT_STOCKFISH_PATH = "/opt/homebrew/bin/stockfish"
 DEFAULT_REFRESH_MS = 5000
 
 
+def _parse_optional_str(value: Optional[str]) -> Optional[str]:
+    if value is None:
+        return None
+    stripped = value.strip()
+    return stripped or None
+
+
 def _parse_bool(value: Optional[str], default: bool = False) -> bool:
     if value is None:
         return default
@@ -58,7 +65,7 @@ settings = Settings(
         if os.getenv("CHESSFLOW_SCREENSHOT_REGION")
         else None
     ),
-    stockfish_path=os.getenv("CHESSFLOW_STOCKFISH_PATH", DEFAULT_STOCKFISH_PATH),
+    stockfish_path=_parse_optional_str(os.getenv("CHESSFLOW_STOCKFISH_PATH")) or DEFAULT_STOCKFISH_PATH,
     browser_path=os.getenv("CHESSFLOW_BROWSER_PATH", DEFAULT_BROWSER_PATH),
     preferred_browser=os.getenv("CHESSFLOW_BROWSER_NAME"),
     streamlit_refresh_ms=_parse_int(
@@ -68,7 +75,7 @@ settings = Settings(
 
 
 def resolve_stockfish_path() -> Optional[str]:
-    configured = settings.stockfish_path
+    configured = _parse_optional_str(settings.stockfish_path)
     if configured and os.path.exists(configured):
         return configured
 
@@ -76,4 +83,4 @@ def resolve_stockfish_path() -> Optional[str]:
     if discovered:
         return discovered
 
-    return configured if configured else None
+    return None

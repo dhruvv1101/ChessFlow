@@ -21,6 +21,7 @@ ChessFlow now supports two practical modes:
 - OCR-based FEN extraction through an external chess OCR site
 - Stockfish best-move and future-move analysis
 - Password hashing for local user accounts
+- Per-user saved analysis history with screenshot retention and delete controls
 
 ## Supported platforms
 
@@ -107,6 +108,17 @@ Packaged-style launcher flow:
 ```bash
 python launcher.py
 ```
+
+### Saved history behavior
+
+- Successful analyses are saved for the logged-in user.
+- Each saved entry keeps:
+  - the captured board screenshot
+  - current and flipped FENs
+  - best moves
+  - future move lines
+- Saved screenshots are stored under `data/history/<username>/`.
+- Users can delete single entries or all of their saved history from the Streamlit dashboard.
 
 ### How board detection works
 

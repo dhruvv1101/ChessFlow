@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import time
@@ -16,6 +17,11 @@ DATA_DIR = Path("data")
 ANALYSIS_FILE = DATA_DIR / "chess_analysis.json"
 LATEST_SCREEN_FILE = DATA_DIR / "latest_screen.json"
 READY_FILE = DATA_DIR / "ready.flag"
+
+
+def is_truthy_env(name: str) -> bool:
+    value = os.getenv(name)
+    return bool(value and value.strip().lower() in {"1", "true", "yes", "on"})
 
 
 def write_runtime_error(message: str) -> None:
@@ -175,6 +181,10 @@ def launch_streamlit():
     subprocess.Popen([sys.executable, "-m", "streamlit", "run", "app.py"])
 
 
+def prepare_board_locator() -> None:
+    subprocess.run([sys.executable, "runner.py"], check=True)
+
+
 def main():
     if config.settings.disable_automation:
         write_runtime_error(
@@ -188,7 +198,15 @@ def main():
         write_runtime_error(f"PyAutoGUI unavailable: {exc}")
         return
 
-    launch_streamlit()
+    if not is_truthy_env("CHESSFLOW_SKIP_STREAMLIT"):
+        launch_streamlit()
+
+    try:
+        prepare_board_locator()
+    except Exception as exc:
+        write_runtime_error(f"Board locator failed: {exc}")
+        return
+
     cap = cv2.VideoCapture(0)
 
     if not cap.isOpened():

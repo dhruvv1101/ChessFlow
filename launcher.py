@@ -4,6 +4,7 @@ import sys
 import time
 import webbrowser
 from pathlib import Path
+from typing import Optional
 
 import browser_support
 import config
@@ -11,6 +12,30 @@ import config
 
 ROOT = Path(__file__).resolve().parent
 STREAMLIT_URL = "http://127.0.0.1:8501"
+
+
+def project_python() -> Optional[Path]:
+    candidates = [
+        ROOT / "venv" / "bin" / "python",
+        ROOT / "venv" / "Scripts" / "python.exe",
+    ]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def ensure_project_interpreter() -> None:
+    venv_python = project_python()
+    if not venv_python:
+        return
+
+    current = Path(sys.executable)
+    target = venv_python
+    if current == target:
+        return
+
+    os.execv(str(target), [str(target), str(ROOT / "launcher.py"), *sys.argv[1:]])
 
 
 def ensure_runtime_dirs() -> None:
@@ -29,7 +54,8 @@ def ensure_stockfish() -> None:
     stockfish_path = config.resolve_stockfish_path()
     if not stockfish_path or not Path(stockfish_path).exists():
         raise RuntimeError(
-            f"Stockfish not found at {config.settings.stockfish_path}. Install Stockfish or set CHESSFLOW_STOCKFISH_PATH."
+            "Stockfish was not found. Install it with `brew install stockfish` or set "
+            "`CHESSFLOW_STOCKFISH_PATH` to the full binary path."
         )
 
 
@@ -53,10 +79,11 @@ def start_streamlit(extra_env: dict) -> subprocess.Popen:
     )
 
 
-def start_runner(extra_env: dict) -> subprocess.Popen:
+def start_automation(extra_env: dict) -> subprocess.Popen:
     env = os.environ.copy()
     env.update(extra_env)
-    return subprocess.Popen([sys.executable, "runner.py"], cwd=str(ROOT), env=env)
+    env["CHESSFLOW_SKIP_STREAMLIT"] = "1"
+    return subprocess.Popen([sys.executable, "mouse.py"], cwd=str(ROOT), env=env)
 
 
 def open_dashboard() -> None:
@@ -64,6 +91,7 @@ def open_dashboard() -> None:
 
 
 def main() -> None:
+    ensure_project_interpreter()
     ensure_runtime_dirs()
     browser = detect_runtime_browser()
     browser_env = browser_support.browser_env(browser)
@@ -74,7 +102,7 @@ def main() -> None:
     open_dashboard()
 
     if not config.settings.disable_automation:
-        start_runner(browser_env)
+        start_automation(browser_env)
 
     if streamlit_process.poll() is not None:
         raise RuntimeError("Streamlit failed to start.")

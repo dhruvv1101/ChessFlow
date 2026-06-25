@@ -1,6 +1,8 @@
 import json
 import os
+import shutil
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 import chess
@@ -9,14 +11,17 @@ from selenium.webdriver.common.by import By
 from stockfish import Stockfish
 
 import config
+import database as db
 
 
 DATA_DIR = Path("data")
+HISTORY_DIR = DATA_DIR / "history"
 MOVES_DIR = Path("assets/moves")
 LATEST_SCREEN_FILE = DATA_DIR / "latest_screen.json"
 OUTPUT_FILE = DATA_DIR / "chess_analysis.json"
 READY_FILE = DATA_DIR / "ready.flag"
 OCR_URL = "https://helpman.komtera.lt/chessocr/"
+ACTIVE_USERNAME_ENV = "CHESSFLOW_ACTIVE_USERNAME"
 
 
 def write_error(message: str) -> None:
@@ -86,6 +91,45 @@ def predict_future_moves(stockfish: Stockfish, fen: str, depth: int = 10) -> lis
     return moves_sequence
 
 
+def get_active_username() -> str | None:
+    value = os.getenv(ACTIVE_USERNAME_ENV)
+    if not value:
+        return None
+    stripped = value.strip()
+    return stripped or None
+
+
+def build_summary(best_moves: list) -> str:
+    if not best_moves:
+        return "No best move available"
+    best_move = best_moves[0]
+    return f"Best move {best_move['move']} ({best_move['score']})"
+
+
+def persist_history(username: str, image_path: Path, results: dict) -> None:
+    user_dir = HISTORY_DIR / username
+    user_dir.mkdir(parents=True, exist_ok=True)
+
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    target_image = user_dir / f"{timestamp}_{image_path.name}"
+    shutil.copy2(image_path, target_image)
+
+    current = results["Current_FEN"]
+    flipped = results["Flipped_FEN"]
+    db.create_history_entry(
+        username=username,
+        created_at=datetime.now(timezone.utc).isoformat(),
+        screenshot_path=str(target_image),
+        current_fen=current["fen"],
+        flipped_fen=flipped["fen"],
+        current_best_moves=current["best_moves"],
+        current_future_moves=current["future_moves"],
+        flipped_best_moves=flipped["best_moves"],
+        flipped_future_moves=flipped["future_moves"],
+        summary=build_summary(current["best_moves"]),
+    )
+
+
 def main() -> None:
     try:
         screen_number = get_latest_screen_number()
@@ -120,6 +164,18 @@ def main() -> None:
                 "future_moves": predict_future_moves(stockfish, flipped_fen_full, depth=10),
             },
         }
+
+        history_error = None
+        username = get_active_username()
+        if username:
+            try:
+                persist_history(username, image_path, results)
+            except Exception as exc:
+                history_error = f"History save failed: {exc}"
+
+        if history_error:
+            results["warning"] = history_error
+
         OUTPUT_FILE.write_text(json.dumps(results, indent=4))
         READY_FILE.write_text("ready")
         print(f"✅ Results saved to {OUTPUT_FILE}")
